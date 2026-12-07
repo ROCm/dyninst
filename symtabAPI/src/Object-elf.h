@@ -509,6 +509,8 @@ private:
  public:  
   std::set<std::string> prereq_libs;
   std::vector<std::pair<long, long> > new_dynamic_entries;
+  // Directories to add to DT_RUNPATH when the object is written (see Symtab::addRunPath)
+  std::vector<std::string> runpath_entries;
  private:
   const char* soname_;
   Function* containingFunc;

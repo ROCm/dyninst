@@ -328,6 +328,9 @@ class SYMTAB_EXPORT Symtab : public LookupInterface,
 
    bool addLibraryPrereq(std::string libname);
    bool addSysVDynamic(long name, long value);
+   // Add a directory to DT_RUNPATH of the written object (ELF only). The search order
+   // is the existing RUNPATH entries followed by the ones added here.
+   bool addRunPath(std::string path);
 
    bool addLinkingResource(Archive *library);
    bool getLinkingResources(std::vector<Archive *> &libs);

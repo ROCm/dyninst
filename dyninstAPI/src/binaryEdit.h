@@ -162,6 +162,9 @@ class BinaryEdit : public AddressSpace {
     // Add a library prerequisite
     void addLibraryPrereq(std::string libname);
 
+    // Add a directory to DT_RUNPATH of the written file
+    bool addRunPath(std::string path);
+
    void setupRTLibrary(std::vector<BinaryEdit *> &r);
    std::vector<BinaryEdit *> &rtLibrary();
    bool getAllDependencies(std::map<std::string, BinaryEdit* > &deps);

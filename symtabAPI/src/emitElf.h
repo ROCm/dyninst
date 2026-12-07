@@ -205,6 +205,7 @@ namespace Dyninst {
             std::vector<Region *> newSecs;
             std::map<unsigned, std::vector<Elf_Dyn *> > dynamicSecData;
             std::vector<std::string> DT_NEEDEDEntries;
+            std::vector<std::string> RUNPATHEntries;
             std::vector<std::pair<long, long> > new_dynamic_entries;
             std::vector<std::string> unversionedNeededEntries;
 

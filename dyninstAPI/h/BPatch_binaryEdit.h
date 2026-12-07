@@ -142,6 +142,14 @@ class BPATCH_DLL_EXPORT BPatch_binaryEdit : public BPatch_addressSpace {
     //  Returns true if successful
 
     virtual BPatch_object * loadLibrary(const char *libname, bool reload = false);
+
+    // BPatch_binaryEdit::addRunPath
+    //
+    //  Add a directory to the DT_RUNPATH of the rewritten file, so the dynamic loader
+    //  searches it for the DT_NEEDED libraries (e.g. libdyninstAPI_RT.so) at run time.
+    //  Returns true if the directory was recorded.
+
+    bool addRunPath(const char *path);
 };    
 
 #endif /* BPatch_binaryEdit_h_ */

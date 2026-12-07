@@ -1737,6 +1737,8 @@ bool emitElf<ElfTypes>::createSymbolTables(set<Symbol *> &allSymbols) {
     for (auto plib : plibs) {
         addDTNeeded(plib);
     }
+    for (auto const &rp : obj->getObject()->runpath_entries)
+        RUNPATHEntries.push_back(rp);
     new_dynamic_entries = obj->getObject()->new_dynamic_entries;
     Object *object_ = obj->getObject();
     // recreate a "dummy symbol"
@@ -2537,16 +2539,36 @@ void emitElf<ElfTypes>::createDynamicSection(void *dynData_, unsigned size, Elf_
     Elf_Dyn *dyns = (Elf_Dyn *) dynData_;
     unsigned count = size / sizeof(Elf_Dyn);
     vector<string> &libs_rmd = object->libsRMd();
-    dynsecSize = 2 * (count + DT_NEEDEDEntries.size() + new_dynamic_entries.size());
+    dynsecSize = 2 * (count + DT_NEEDEDEntries.size() + RUNPATHEntries.size() + new_dynamic_entries.size());
     dynsecData = (Elf_Dyn *) malloc(dynsecSize * sizeof(Elf_Dyn));
     unsigned curpos = 0;
     string rpathstr;
+    // If the object already has a RUNPATH, the copy loop below appends RUNPATHEntries
+    // to it (one DT_RUNPATH only, since the loader uses the first one it finds).
+    bool hasOldRunpath = false;
+    for (unsigned i = 0; i < count; i++) {
+        if (dyns[i].d_tag == DT_RUNPATH || dyns[i].d_tag == DT_RPATH)
+            hasOldRunpath = true;
+    }
     for (unsigned i = 0; i < DT_NEEDEDEntries.size(); i++) {
         dynsecData[curpos].d_tag = DT_NEEDED;
         dynStrs.push_back(DT_NEEDEDEntries[i]);
         dynsecData[curpos].d_un.d_val = dynSymbolNamesLength;
         dynSymbolNamesLength += DT_NEEDEDEntries[i].size() + 1;
         dynamicSecData[DT_NEEDED].push_back(dynsecData + curpos);
+        curpos++;
+    }
+    if (!hasOldRunpath && !RUNPATHEntries.empty()) {
+        string joined;
+        for (auto const &rp : RUNPATHEntries) {
+            if (!joined.empty()) joined += ":";
+            joined += rp;
+        }
+        dynsecData[curpos].d_tag = DT_RUNPATH;
+        dynStrs.push_back(joined);
+        dynsecData[curpos].d_un.d_val = dynSymbolNamesLength;
+        dynSymbolNamesLength += joined.size() + 1;
+        dynamicSecData[DT_RUNPATH].push_back(dynsecData + curpos);
         curpos++;
     }
     for (auto const& entry: new_dynamic_entries){
@@ -2631,6 +2653,13 @@ void emitElf<ElfTypes>::createDynamicSection(void *dynData_, unsigned size, Elf_
                 dynsecData[curpos].d_tag = dyns[i].d_tag;
                 dynsecData[curpos].d_un.d_val = dynSymbolNamesLength;
                 rpathstr = &olddynStrData[dyns[i].d_un.d_val];
+                // Append (not prepend) the directories added with addRunPath, so the
+                // existing search order is kept and only the new entries are added last.
+                for (auto const &rp : RUNPATHEntries) {
+                    if ((":" + rpathstr + ":").find(":" + rp + ":") != string::npos) continue;
+                    rpathstr += (rpathstr.empty() ? "" : ":");
+                    rpathstr += rp;
+                }
                 dynStrs.push_back(rpathstr);
                 dynSymbolNamesLength += rpathstr.size() + 1;
                 dynamicSecData[dyns[i].d_tag].push_back(dynsecData + curpos);

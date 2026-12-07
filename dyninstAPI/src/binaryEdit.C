@@ -732,6 +732,11 @@ void BinaryEdit::addLibraryPrereq(std::string libname) {
    symObj->addLibraryPrereq(libname);
 }
 
+bool BinaryEdit::addRunPath(std::string path) {
+   Symtab *symObj = mobj->parse_img()->getObject();
+   return symObj->addRunPath(path);
+}
+
 
 // Build a list of symbols describing instrumentation and relocated functions. 
 // To keep this list (somewhat) short, we're doing one symbol per extent of 
