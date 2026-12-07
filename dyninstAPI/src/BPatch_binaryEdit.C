@@ -280,6 +280,12 @@ bool BPatch_binaryEdit::finalizeInsertionSet(bool /*atomic*/, bool * /*modified*
     return true;
 }
 
+bool BPatch_binaryEdit::addRunPath(const char *path)
+{
+   if (!path || !*path) return false;
+   return origBinEdit->addRunPath(path);
+}
+
 BPatch_object *BPatch_binaryEdit::loadLibrary(const char *libname, bool deps)
 {
    std::filesystem::path p(libname);

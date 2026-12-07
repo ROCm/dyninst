@@ -34,6 +34,7 @@
 #include <assert.h>
 #include <string.h>
 #include <algorithm>
+#include <algorithm>
 #include <iostream>
 #include <iomanip>
 #include <sstream>
@@ -2169,6 +2170,26 @@ SYMTAB_EXPORT bool Symtab::addLibraryPrereq(std::string name)
    obj->addReference((*fit)->getOffset(), filename, funcName);
 #endif
    return true;
+}
+
+SYMTAB_EXPORT bool Symtab::addRunPath(std::string path)
+{
+#if defined(os_linux) || defined(os_freebsd)
+	Object *obj = getObject();
+	if (!obj || path.empty())
+	{
+		return false;
+	}
+	auto &entries = obj->runpath_entries;
+	if (std::find(entries.begin(), entries.end(), path) == entries.end())
+	{
+		entries.push_back(path);
+	}
+	return true;
+#else
+	(void) path;
+	return false;
+#endif
 }
 
 SYMTAB_EXPORT bool Symtab::addSysVDynamic(long name, long value)
